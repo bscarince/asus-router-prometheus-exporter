@@ -1007,7 +1007,9 @@ class RouterClient:
         ip_method = trim_to_none(client_data["ipMethod"])
         last_conn_ts = int_or_none(client_db_data.get("conn_ts"))
         interface = ClientInterface.from_code(int(client_data["isWL"])) or ClientInterface.LAN
-        last_conn_interface = ClientInterface.from_code(safe_int(client_db_data.get("is_wireless"))) or ClientInterface.LAN
+        last_conn_interface = (
+            ClientInterface.from_code(safe_int(client_db_data.get("is_wireless"))) or ClientInterface.LAN
+        )
         client_info = ClientInfo(
             name=client_data["name"],
             nick_name=client_data["nickName"],
@@ -1068,7 +1070,9 @@ class RouterClient:
 
     def _map_client_info_from_db(self, caps: RouterFeatureCapabilities, client_db_data) -> BaseClientInfo:
         last_conn_ts = int_or_none(client_db_data.get("conn_ts"))
-        last_conn_interface = ClientInterface.from_code(safe_int(client_db_data.get("is_wireless"))) or ClientInterface.LAN
+        last_conn_interface = (
+            ClientInterface.from_code(safe_int(client_db_data.get("is_wireless"))) or ClientInterface.LAN
+        )
         client_info = BaseClientInfo(
             name=client_db_data["name"],
             nick_name=client_db_data["nickName"],
@@ -1082,14 +1086,16 @@ class RouterClient:
         )
 
         if caps.is_supported("amas"):
-            is_re = bool(safe_int(client_db_data.get("amesh_isRe")))
-            if is_re:
-                client_info.amesh_info = ClientAmeshInfo(role=ClientAmeshRole.CLIENT)
-            else:
-                client_info.amesh_info = ClientAmeshInfo(role=ClientAmeshRole.REPEATER)
-
-            if caps.is_supported("force_roaming") and caps.is_supported("sta_ap_bind"):
-                client_info.amesh_info.bind_band = safe_int(client_db_data.get("amesh_bind_band"))
+            is_re_value = client_db_data.get("amesh_isRe")
+            if is_re_value is not None:
+            is_re = bool(safe_int(is_re_value))
+                if is_re:
+                    client_info.amesh_info = ClientAmeshInfo(role=ClientAmeshRole.CLIENT)
+                else:
+                    client_info.amesh_info = ClientAmeshInfo(role=ClientAmeshRole.REPEATER)
+    
+                if caps.is_supported("force_roaming") and caps.is_supported("sta_ap_bind"):
+                    client_info.amesh_info.bind_band = safe_int(client_db_data.get("amesh_bind_band"))
                 client_info.amesh_info.bind_mac = client_db_data.get("amesh_bind_mac")
 
         return client_info
